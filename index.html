@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JSON and localStorage practice</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      main {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      main div {
+        margin-right: 20px;
+        background-color: bisque;
+        padding: 20px;
+        border-radius: 10px;
+        width: 200px;
+        text-align: center;
+      }
+
+      h1 {
+        color: #333;
+      }
+      button {
+        padding: 10px 20px;
+        margin-top: 10px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div data-candidate="Ikong Jessi">
+        <h1>Ikong Jessi</h1>
+        <button onclick="vote(event)">Vote</button>
+        <h2 class="vote-count">Votes: 0</h2>
+      </div>
+
+      <div data-candidate="Jessi Ik">
+        <h1>Jessi Ik</h1>
+        <button onclick="vote(event)">Vote</button>
+        <h2 class="vote-count">Votes: 0</h2>
+      </div>
+    </main>
+
+    <script>
+      let votes = {
+        "Ikong Jessi": 0,
+        "Jessi Ik": 0,
+      };
+
+      function vote(evt) {
+        const box = evt.target.closest("div[data-candidate]");
+        const candidate = box.dataset.candidate;
+        votes[candidate]++;
+        updateVoteCount(candidate, box);
+        localStorage.setItem("votes", JSON.stringify(votes));
+      }
+
+      function updateVoteCount(candidate, box = null) {
+        if (!box) {
+          box = document.querySelector(`div[data-candidate="${candidate}"]`);
+        }
+        const voteCountElement = box.querySelector(".vote-count");
+        if (voteCountElement) {
+          voteCountElement.textContent = `Votes: ${votes[candidate]}`;
+        }
+      }
+
+      window.onload = function () {
+        const storedVotes = localStorage.getItem("votes");
+        if (storedVotes) {
+          votes = JSON.parse(storedVotes);
+        }
+        for (const candidate in votes) {
+          updateVoteCount(candidate);
+        }
+      };
+    </script>
+  </body>
+</html>
